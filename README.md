@@ -24,13 +24,13 @@ Data is held in memory only, so a page refresh clears all wallets and history.
 ## Screenshots
 
 ### Wallet Rules & Limits
-![Wallet Rules configuration showing daily transfer limit and minimum balance](https://i.ibb.co/YOUR_DIRECT_LINK_1.jpg)
+![Wallet Rules configuration showing daily transfer limit and minimum balance](https://i.ibb.co/Jw2ThfQs/Whats-App-Image-2026-12-09-at-7-27-33-PM.jpg)
 
 ### Wallet Accounts Overview
-![Wallet accounts overview cards for ACC-1001 through ACC-1004](https://i.ibb.co/YOUR_DIRECT_LINK_2.jpg)
+![Wallet accounts overview cards for ACC-1001 through ACC-1004](https://i.ibb.co/5XNm8Bph/Whats-App-Image-2026-12-09-at-7-27-37-PM.jpg)
 
 ### Account Statement & Transaction History
-![Account statement and transaction history showing accepted and rejected transactions](https://i.ibb.co/YOUR_DIRECT_LINK_3.jpg)
+![Account statement and transaction history showing accepted and rejected transactions](https://i.ibb.co/whDCx35S/Whats-App-Image-2026-12-09-at-7-27-41-PM.jpg)
 
 ## How to use
 
