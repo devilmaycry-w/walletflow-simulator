@@ -75,12 +75,6 @@ A rejected ID is not consumed, so it can be reused for a corrected retry.
 - **Running balances are derived** by replaying the history from the opening balance, so a statement always agrees with the ledger.
 - **Output is escaped** before display, so names and notes cannot inject markup.
 
-## Project structure
-
-```
-wallet-simulator.html   App: markup, styles and logic in one file
-README.md               This file
-```
 
 Core functions inside the script:
 
