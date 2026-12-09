@@ -32,3 +32,5 @@ use the editor.
 ## Wallet simulator
 - Wallet rules live as pure functions in src/lib/wallet.ts, tested in src/test/wallet.test.ts; UI only calls them. Why: keeps validation testable and UI-independent.
 - State is in-memory (prototype); no backend. Why: user asked for a simulator.
+- Store validated wallet-wide settings in wallet state; count successful outgoing transfers per sender by UTC calendar day. Why: limits remain deterministic and testable without persistence.
+- Validate both transfer participants and all rules before returning one immutable balance update; statement entries include rejected attempts with unchanged balances. Why: failed transactions cannot partially debit or credit an account.

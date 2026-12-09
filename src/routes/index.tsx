@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import {
-  createAccount, emptyState, processTransaction, statement, summary,
+  configureRules, createAccount, dailyTransferred, emptyState, processTransaction, statement, summary,
   type TxType, type WalletState,
 } from "../lib/wallet";
+import { Button } from "../components/ui/button";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -39,15 +40,27 @@ function Index() {
   const [selected, setSelected] = useState("ACC-1001");
   const sum = useMemo(() => summary(state), [state]);
   const st = useMemo(() => statement(state, selected), [state, selected]);
+  const [dailyLimit, setDailyLimit] = useState("1000");
+  const [minimumBalance, setMinimumBalance] = useState("50");
+  const [ruleLog, setRuleLog] = useState<Log>(null);
+  const onRules = (e: FormEvent) => {
+    e.preventDefault();
+    const r = configureRules(state, {
+      dailyTransferLimit: dailyLimit.trim() === "" ? NaN : Number(dailyLimit),
+      minimumBalance: minimumBalance.trim() === "" ? NaN : Number(minimumBalance),
+    });
+    setState(r.state);
+    setRuleLog(r.ok ? { ok: true, msg: "Wallet rules updated" } : { ok: false, msg: r.error });
+  };
 
   // Create account form
-  const [aId, setAId] = useState(""); const [aOwner, setAOwner] = useState(""); const [aBal, setABal] = useState("0");
+  const [aId, setAId] = useState(""); const [aOwner, setAOwner] = useState(""); const [aBal, setABal] = useState("50");
   const onCreate = (e: FormEvent) => {
     e.preventDefault();
     const r = createAccount(state, aId, aOwner, Number(aBal));
     setState(r.state);
     setLog(r.ok ? { ok: true, msg: `Account ${r.value.id} opened with ${money(r.value.balance)}` } : { ok: false, msg: r.error });
-    if (r.ok) { setAId(""); setAOwner(""); setABal("0"); }
+    if (r.ok) { setAId(""); setAOwner(""); setABal(String(state.rules.minimumBalance)); }
   };
 
   // Transaction form
@@ -86,8 +99,8 @@ function Index() {
             <form onSubmit={onTx} className="space-y-3">
               <div className="grid grid-cols-3 gap-1 rounded-md bg-muted p-1">
                 {(["DEPOSIT", "PAYMENT", "TRANSFER"] as TxType[]).map((t) => (
-                  <button type="button" key={t} onClick={() => setType(t)}
-                    className={`rounded px-2 py-1.5 font-mono text-xs ${type === t ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>{t}</button>
+                  <Button type="button" key={t} onClick={() => setType(t)} variant={type === t ? "default" : "ghost"} size="sm" aria-pressed={type === t}
+                    className="px-2 font-mono text-xs">{t}</Button>
                 ))}
               </div>
               <Field label="Transaction ID"><input className={input} value={txId} onChange={(e) => setTxId(e.target.value)} /></Field>
@@ -103,11 +116,25 @@ function Index() {
                 </Field>
               )}
               <Field label="Amount (USD)"><input className={input} type="number" step="any" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" /></Field>
-              <button className="w-full rounded-md bg-primary py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90">Process {type.toLowerCase()}</button>
+              <div className="space-y-1 font-mono text-xs text-muted-foreground">
+                <p>Minimum balance: {money(state.rules.minimumBalance)}</p>
+                {type === "TRANSFER" && <p>Remaining today: {money(Math.max(0, state.rules.dailyTransferLimit - dailyTransferred(state, from)))} · UTC</p>}
+              </div>
+              <Button type="submit" className="w-full">Process {type.toLowerCase()}</Button>
             </form>
             {log && (
               <div role="status" className={`mt-3 rounded-md border px-3 py-2 font-mono text-xs ${log.ok ? "border-success/40 bg-success/10 text-success" : "border-destructive/40 bg-destructive/10 text-destructive"}`}>{log.msg}</div>
             )}
+          </Panel>
+
+          <Panel title="Wallet rules">
+            <form onSubmit={onRules} className="space-y-3">
+              <Field label="Daily transfer limit per sender (USD)"><input className={input} type="number" step="any" value={dailyLimit} onChange={(e) => setDailyLimit(e.target.value)} /></Field>
+              <Field label="Minimum balance (USD)"><input className={input} type="number" step="any" value={minimumBalance} onChange={(e) => setMinimumBalance(e.target.value)} /></Field>
+              <p className="font-mono text-xs text-muted-foreground">Active: {money(state.rules.dailyTransferLimit)}/day · {money(state.rules.minimumBalance)} minimum · resets 00:00 UTC</p>
+              <Button type="submit" variant="outline" className="w-full">Apply rules</Button>
+            </form>
+            {ruleLog && <div role="status" className={`mt-3 font-mono text-xs ${ruleLog.ok ? "text-success" : "text-destructive"}`}>{ruleLog.msg}</div>}
           </Panel>
 
           <Panel title="Open account">
@@ -115,7 +142,7 @@ function Index() {
               <Field label="Account ID"><input className={input} value={aId} onChange={(e) => setAId(e.target.value)} placeholder="ACC-1004" /></Field>
               <Field label="Owner"><input className={input} value={aOwner} onChange={(e) => setAOwner(e.target.value)} placeholder="Full name" /></Field>
               <Field label="Opening balance"><input className={input} type="number" step="any" value={aBal} onChange={(e) => setABal(e.target.value)} /></Field>
-              <button className="w-full rounded-md border border-border py-2.5 text-sm font-medium hover:bg-accent">Create account</button>
+              <Button type="submit" variant="outline" className="w-full">Create account</Button>
             </form>
           </Panel>
         </div>
@@ -151,8 +178,8 @@ function Index() {
                 <Kv k="Opening" v={money(st.opening)} /><Kv k="Credits" v={`+${money(st.credits)}`} />
                 <Kv k="Debits" v={`−${money(st.debits)}`} /><Kv k="Closing" v={money(st.closing)} />
               </div>
-              <Table head={["Txn", "Type", "Detail", "Credit", "Debit", "Balance"]}>
-                {st.lines.length === 0 && <tr><td colSpan={6} className="py-6 text-center text-muted-foreground">No posted transactions yet.</td></tr>}
+              <Table head={["Txn", "Type", "Detail", "Credit", "Debit", "Running balance", "Status"]}>
+                {st.lines.length === 0 && <tr><td colSpan={7} className="py-6 text-center text-muted-foreground">No transactions yet.</td></tr>}
                 {st.lines.map((l) => (
                   <tr key={l.tx.id} className="border-t border-border">
                     <td className="py-2 pr-3">{l.tx.id}</td><td className="pr-3">{l.tx.type}</td>
@@ -160,6 +187,7 @@ function Index() {
                     <td className="pr-3 text-success">{l.credit ? money(l.credit) : ""}</td>
                     <td className="pr-3 text-destructive">{l.debit ? money(l.debit) : ""}</td>
                     <td>{money(l.balance)}</td>
+                    <td className={`pl-3 ${l.tx.status === "SUCCESS" ? "text-success" : "text-destructive"}`} title={l.tx.reason}>{l.tx.status}</td>
                   </tr>
                 ))}
               </Table>
