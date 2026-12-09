@@ -21,6 +21,17 @@ Open `wallet-simulator.html` in any modern browser. Nothing to install.
 
 Data is held in memory only, so a page refresh clears all wallets and history.
 
+## Screenshots
+
+### Wallet Rules & Limits
+![Wallet Rules configuration showing daily transfer limit and minimum balance](https://i.ibb.co/YOUR_DIRECT_LINK_1.jpg)
+
+### Wallet Accounts Overview
+![Wallet accounts overview cards for ACC-1001 through ACC-1004](https://i.ibb.co/YOUR_DIRECT_LINK_2.jpg)
+
+### Account Statement & Transaction History
+![Account statement and transaction history showing accepted and rejected transactions](https://i.ibb.co/YOUR_DIRECT_LINK_3.jpg)
+
 ## How to use
 
 1. Create a wallet: enter an owner name and opening balance, then press **Create wallet**. Wallet IDs are assigned automatically (`W-1001`, `W-1002`, ...).
