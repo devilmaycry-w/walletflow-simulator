@@ -81,9 +81,22 @@ Core functions inside the script:
 | `lines` / `totals` | Build statement rows and per-wallet summaries |
 | `runSuite` | Resets state and runs the edge-case scenarios |
 
-## Limitations and next steps
+## Release Changelog & Capabilities
 
-- No persistence, login or multi-user support.
-- Single currency (₹).
-- No statement export (CSV or PDF) or date filters.
-- Possible extensions: a Java or Node.js backend with a database, unit tests, refunds or reversals, and per-transaction limits.
+### Version 1.1 – Transfer Controls, Atomic Transactions & Running Balances
+* **Configurable Transfer Rules:** Added customizable daily transfer limits and minimum account balance requirements to prevent unauthorized or over-limit outflows.
+* **Atomic Transactions:** Implemented transactional integrity for transfers, ensuring that any failed operation rolls back completely and leaves both sender and receiver balances unchanged.
+* **Running Balance Statements:** Updated account statements to calculate and display the running balance immediately following each transaction entry.
+
+### Version 1.2 – Double-Entry SQLite Ledger, Idempotency & Concurrency Hardening
+* **Double-Entry Append-Only Ledger:** Migrated transaction storage to an immutable, append-only SQLite ledger using double-entry bookkeeping and ACID-compliant atomic transactions.
+* **Idempotency & Reversals:** Added idempotency key support to safely deduplicate repeated requests, alongside structured reversal rules for rolling back completed transfers.
+* **Velocity & Rate Limiting:** Implemented rate-limit and transaction velocity checks to detect and block rapid-fire transfer spikes.
+* **Ledger Reconciliation:** Added a reconciliation utility that audits and rebuilds all account balances directly from historical ledger entries.
+* **Concurrency Verification:** Added an automated parallel-transfer test suite proving account balances remain non-negative under high-concurrency load.
+
+
+Made with ❤️ in **Python Class**
+
+
+
