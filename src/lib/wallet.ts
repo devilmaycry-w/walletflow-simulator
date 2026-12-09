@@ -41,6 +41,13 @@ export function createAccount(s: WalletState, id: string, owner: string, opening
   return { ok: true, value: acc, state: { ...s, accounts: { ...s.accounts, [key]: acc } } };
 }
 
+/** Allocate the first available simulator ID only when the account is created successfully. */
+export function createAutoAccount(s: WalletState, owner: string, opening: number, now = Date.now()): Result<Account> {
+  let number = 1001;
+  while (s.accounts[`ACC-${number}`]) number += 1;
+  return createAccount(s, `ACC-${number}`, owner, opening, now);
+}
+
 function validate(s: WalletState, r: TxRequest, now: number): string | null {
   if (!r.id.trim()) return "Transaction ID is required";
   if (s.transactions.some((t) => t.id === r.id.trim())) return `Duplicate transaction ID ${r.id.trim()}`;

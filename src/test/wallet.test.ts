@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { configureRules, createAccount, dailyTransferred, emptyState, processTransaction, statement, type WalletState } from "../lib/wallet";
+import { configureRules, createAccount, createAutoAccount, dailyTransferred, emptyState, processTransaction, statement, type WalletState } from "../lib/wallet";
 
 function setup(): WalletState {
   let s = emptyState();
@@ -9,6 +9,37 @@ function setup(): WalletState {
 }
 
 describe("wallet", () => {
+  it("automatically creates distinct account IDs without overwriting existing accounts", () => {
+    let s = emptyState();
+    s = createAccount(s, "ACC-1001", "Existing", 100).state;
+    s = createAccount(s, "ACC-1002", "Existing two", 100).state;
+    s = createAccount(s, "ACC-1003", "Existing three", 100).state;
+    const first = createAutoAccount(s, "New owner", 75, 123);
+    expect(first.ok).toBe(true);
+    expect(first.ok ? first.value.id : "").toBe("ACC-1004");
+    expect(first.state.accounts["ACC-1004"]).toMatchObject({ owner: "New owner", balance: 75, createdAt: 123 });
+    const second = createAutoAccount(first.state, "Another owner", 50);
+    expect(second.ok).toBe(true);
+    expect(second.ok ? second.value.id : "").toBe("ACC-1005");
+    expect(second.state.accounts["ACC-1001"]).toEqual(s.accounts["ACC-1001"]);
+    expect(Object.keys(second.state.accounts)).toHaveLength(5);
+  });
+  it("does not allocate an ID when automatic account validation fails", () => {
+    const s = emptyState();
+    expect(createAutoAccount(s, "", 100).state).toBe(s);
+    expect(createAutoAccount(s, "Owner", 49.99).state).toBe(s);
+    expect(createAutoAccount(s, "Owner", NaN).state).toBe(s);
+    const valid = createAutoAccount(s, "Owner", 50);
+    expect(valid.ok ? valid.value.id : "").toBe("ACC-1001");
+  });
+  it("supports transactions and statements for automatically created accounts", () => {
+    const created = createAutoAccount(emptyState(), "Owner", 100);
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+    const deposit = processTransaction(created.state, { id: "AUTO-D", type: "DEPOSIT", amount: 25, accountId: created.value.id });
+    expect(deposit.ok).toBe(true);
+    expect(statement(deposit.state, created.value.id)?.closing).toBe(125);
+  });
   it("creates account with opening balance and rejects negative opening", () => {
     const s = setup();
     expect(s.accounts["A"]?.balance).toBe(100);

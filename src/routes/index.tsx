@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import {
-  configureRules, createAccount, dailyTransferred, emptyState, processTransaction, statement, summary,
+  configureRules, createAccount, createAutoAccount, dailyTransferred, emptyState, processTransaction, statement, summary,
   type TxType, type WalletState,
 } from "../lib/wallet";
 import { Button } from "../components/ui/button";
@@ -54,13 +54,14 @@ function Index() {
   };
 
   // Create account form
-  const [aId, setAId] = useState(""); const [aOwner, setAOwner] = useState(""); const [aBal, setABal] = useState("50");
+  const [aOwner, setAOwner] = useState(""); const [aBal, setABal] = useState("50");
+  const [accountLog, setAccountLog] = useState<Log>(null);
   const onCreate = (e: FormEvent) => {
     e.preventDefault();
-    const r = createAccount(state, aId, aOwner, Number(aBal));
+    const r = createAutoAccount(state, aOwner, aBal.trim() === "" ? NaN : Number(aBal));
     setState(r.state);
-    setLog(r.ok ? { ok: true, msg: `Account ${r.value.id} opened with ${money(r.value.balance)}` } : { ok: false, msg: r.error });
-    if (r.ok) { setAId(""); setAOwner(""); setABal(String(state.rules.minimumBalance)); }
+    setAccountLog(r.ok ? { ok: true, msg: `Account ${r.value.id} opened with ${money(r.value.balance)}` } : { ok: false, msg: r.error });
+    if (r.ok) { setAOwner(""); setABal(String(state.rules.minimumBalance)); setSelected(r.value.id); }
   };
 
   // Transaction form
@@ -139,11 +140,11 @@ function Index() {
 
           <Panel title="Open account">
             <form onSubmit={onCreate} className="space-y-3">
-              <Field label="Account ID"><input className={input} value={aId} onChange={(e) => setAId(e.target.value)} placeholder="ACC-1004" /></Field>
               <Field label="Owner"><input className={input} value={aOwner} onChange={(e) => setAOwner(e.target.value)} placeholder="Full name" /></Field>
               <Field label="Opening balance"><input className={input} type="number" step="any" value={aBal} onChange={(e) => setABal(e.target.value)} /></Field>
               <Button type="submit" variant="outline" className="w-full">Create account</Button>
             </form>
+            {accountLog && <div role="status" className={`mt-3 rounded-md border px-3 py-2 font-mono text-xs ${accountLog.ok ? "border-success/40 bg-success/10 text-success" : "border-destructive/40 bg-destructive/10 text-destructive"}`}>{accountLog.msg}</div>}
           </Panel>
         </div>
 
