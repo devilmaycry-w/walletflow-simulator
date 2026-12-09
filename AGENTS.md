@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Wallet simulator
+- Wallet rules live as pure functions in src/lib/wallet.ts, tested in src/test/wallet.test.ts; UI only calls them. Why: keeps validation testable and UI-independent.
+- State is in-memory (prototype); no backend. Why: user asked for a simulator.
